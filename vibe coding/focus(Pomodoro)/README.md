@@ -45,10 +45,10 @@ There is no App Store build yet. Others run it from source:
 
 ```bash
 git clone https://github.com/AnmolD16/focus.git
-cd "focus/vibe coding"
+cd "focus/vibe coding/focus(Pomodoro)"
 ```
 
-The app lives under the **`vibe coding`** folder in this repo.
+Path in this repo: **`vibe coding/focus(Pomodoro)/`** (app code).
 
 ### 2. Install dependencies
 

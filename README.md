@@ -2,20 +2,26 @@
 
 Vibe-coding experiments and apps.
 
-## Projects
+## Layout
 
-| Folder | Description |
-| --- | --- |
-| [`vibe coding/`](./vibe%20coding/) | **Focus** — macOS Pomodoro desktop app |
+```text
+vibe coding/
+└── focus(Pomodoro)/     ← Focus app (code)
+    ├── electron/
+    ├── src/
+    ├── package.json
+    └── …
+```
 
-### Run Focus
+## Run Focus
 
 ```bash
 git clone https://github.com/AnmolD16/focus.git
-cd "focus/vibe coding"
+cd "focus/vibe coding/focus(Pomodoro)"
 npm install
 npm run rebuild
 npm run dev
 ```
 
-See [`vibe coding/README.md`](./vibe%20coding/README.md) for features and usage, and [`vibe coding/ARCHITECTURE.md`](./vibe%20coding/ARCHITECTURE.md) for stack and design.
+- Product docs: [`vibe coding/focus(Pomodoro)/README.md`](./vibe%20coding/focus(Pomodoro)/README.md)
+- Architecture: [`vibe coding/focus(Pomodoro)/ARCHITECTURE.md`](./vibe%20coding/focus(Pomodoro)/ARCHITECTURE.md)
