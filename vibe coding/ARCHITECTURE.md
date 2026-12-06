@@ -91,7 +91,7 @@ Main      ←  ipcMain.handle(...)  ←  db / timer / blocker
 ## 5. Repository layout
 
 ```text
-focus/
+vibe coding/                  # App root inside this repository
 ├── electron/                 # Main process (Node + Electron APIs)
 │   ├── main.ts               # App lifecycle, windows, IPC registration
 │   ├── preload.ts            # Safe bridge → window.focusApp
