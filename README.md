@@ -107,6 +107,8 @@ electron/     # Main process: windows, timer, SQLite, website blocker
 src/          # React UI (Today, Tasks, Block, Analytics)
 ```
 
+For stack details, process model, data schema, and subsystem design, see **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
+
 ---
 
 ## Limitations
