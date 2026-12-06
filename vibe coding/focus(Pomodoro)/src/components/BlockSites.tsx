@@ -52,8 +52,9 @@ export default function BlockSites() {
         <div>
           <h2>Block websites</h2>
           <p>
-            During a focus session, these sites are blocked system-wide. They
-            open again on breaks and when you end the session.
+            During focus, these sites are blocked system-wide. During breaks you
+            can use Safari and other apps normally — blocks lift for the break
+            and return when the next focus block starts.
           </p>
         </div>
         <div className={`block-status ${blockingNow || active ? "on" : ""}`}>

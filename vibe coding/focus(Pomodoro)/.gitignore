@@ -2,6 +2,7 @@ node_modules
 dist
 dist-electron
 release
+launchers
 *.log
 .DS_Store
 .env

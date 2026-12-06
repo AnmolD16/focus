@@ -4,6 +4,7 @@ import electron from "vite-plugin-electron/simple";
 import path from "path";
 
 export default defineConfig({
+  base: "./",
   plugins: [
     react(),
     electron({
@@ -33,6 +34,10 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "src"),
     },
+  },
+  build: {
+    outDir: "dist",
+    emptyOutDir: true,
   },
   server: {
     port: 5173,

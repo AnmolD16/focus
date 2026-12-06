@@ -181,9 +181,11 @@ Computed **on read** from `tasks` + `sessions` (no separate analytics store):
   # FOCUS-BLOCK-END
   ```
 
-- Applies only during **work** phases when the block list is non-empty
+- Applied when a **work** session starts
+- Cleared on **breaks** (and abandon) so Safari/reading works; re-applied on the next focus block
+- Cleared on **app quit** if anything is left
+- Break overlay lock is disabled — breaks stay unlocked; the widget shows the countdown
 - Uses macOS `osascript` **with administrator privileges** to write hosts + flush DNS
-- Cleared on break, abandon, and app quit
 
 ### 7.3 UI domains (`src/views/MainApp.tsx`)
 

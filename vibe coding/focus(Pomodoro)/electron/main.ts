@@ -23,13 +23,17 @@ import {
 } from "./db";
 import { TimerEngine } from "./timer";
 import {
+  adoptExistingBlocks,
   applyWebsiteBlocks,
   clearWebsiteBlocks,
+  hostsHasFocusBlock,
   isBlockingActive,
   normalizeHost,
   syncBlocksForPhase,
 } from "./blocker";
 import type { Settings, TaskStatus } from "./types";
+
+let isQuittingAfterHostsCleanup = false;
 
 process.env.DIST = path.join(__dirname, "../dist");
 process.env.VITE_DEV_SERVER_URL = process.env.VITE_DEV_SERVER_URL;
@@ -43,6 +47,10 @@ let lockWindow: BrowserWindow | null = null;
 let timerEngine: TimerEngine;
 let escHoldTimer: NodeJS.Timeout | null = null;
 let escHoldStarted = 0;
+
+function preloadPath(): string {
+  return path.join(__dirname, "preload.js");
+}
 
 function pageUrl(hash: string): string {
   if (VITE_DEV_SERVER_URL) {
@@ -62,7 +70,7 @@ function createMainWindow(): void {
     titleBarStyle: "hiddenInset",
     trafficLightPosition: { x: 16, y: 16 },
     webPreferences: {
-      preload: path.join(__dirname, "preload.js"),
+      preload: preloadPath(),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false,
@@ -103,7 +111,7 @@ function createWidgetWindow(): void {
     hasShadow: true,
     show: false,
     webPreferences: {
-      preload: path.join(__dirname, "preload.js"),
+      preload: preloadPath(),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false,
@@ -150,7 +158,7 @@ function createLockWindow(): void {
     show: false,
     backgroundColor: "#0a1f1c",
     webPreferences: {
-      preload: path.join(__dirname, "preload.js"),
+      preload: preloadPath(),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false,
@@ -186,14 +194,17 @@ function createLockWindow(): void {
 }
 
 function setBreakLock(locked: boolean): void {
+  // Breaks stay unlocked so you can switch to Safari and other apps.
+  // The floating widget still shows the break countdown.
   if (locked) {
-    createLockWindow();
-    lockWindow?.show();
-    lockWindow?.focus();
     playBeep();
-  } else if (lockWindow && !lockWindow.isDestroyed()) {
+    if (lockWindow && !lockWindow.isDestroyed()) {
+      lockWindow.hide();
+    }
+    return;
+  }
+  if (lockWindow && !lockWindow.isDestroyed()) {
     lockWindow.hide();
-    playBeep();
   }
 }
 
@@ -256,17 +267,16 @@ function registerIpc(): void {
     const existing = listBlockedHosts().find((s) => s.host === host);
     if (existing) return existing;
     const row = addBlockedHost(host);
-    const state = timerEngine.getState();
-    if (state.active && state.kind === "work") {
-      void applyWebsiteBlocks();
+    // Re-apply only if blocks are already active this launch (list changed).
+    if (isBlockingActive()) {
+      void applyWebsiteBlocks({ force: true });
     }
     return row;
   });
   ipcMain.handle("blocks:remove", (_e, id: string) => {
     const ok = removeBlockedHost(id);
-    const state = timerEngine.getState();
-    if (state.active && state.kind === "work") {
-      void applyWebsiteBlocks();
+    if (isBlockingActive()) {
+      void applyWebsiteBlocks({ force: true });
     }
     return ok;
   });
@@ -329,7 +339,8 @@ function registerIpc(): void {
 
 app.whenReady().then(() => {
   initDb();
-  void clearWebsiteBlocks();
+  // Don't rewrite /etc/hosts on launch (avoids a password prompt).
+  adoptExistingBlocks();
 
   timerEngine = new TimerEngine();
   timerEngine.setBreakLockHandler((locked) => {
@@ -352,8 +363,14 @@ app.whenReady().then(() => {
   });
 });
 
-app.on("before-quit", () => {
-  void clearWebsiteBlocks();
+app.on("before-quit", (event) => {
+  // One cleanup prompt on quit if Focus entries are still in /etc/hosts.
+  if (isQuittingAfterHostsCleanup || !hostsHasFocusBlock()) return;
+  event.preventDefault();
+  isQuittingAfterHostsCleanup = true;
+  void clearWebsiteBlocks().finally(() => {
+    app.exit(0);
+  });
 });
 
 app.on("window-all-closed", () => {

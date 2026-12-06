@@ -89,6 +89,19 @@ The first time a focus session starts with sites on the **Block** list, macOS wi
 | `npm run dev` | Run the desktop app in development |
 | `npm run rebuild` | Rebuild `better-sqlite3` for Electron |
 | `npm run build` | Production build of renderer + electron main |
+| `npm run dist` | Package a macOS `Focus.app` into `release/mac*` |
+| `npm run dist:dmg` | Package a `.dmg` installer |
+
+### Packaged app
+
+```bash
+npm run rebuild
+npm run dist
+open "release/mac-arm64/Focus.app"   # Apple Silicon
+# or: open "release/mac/Focus.app"   # Intel
+```
+
+Drag `Focus.app` to Applications or the Dock. The first Gatekeeper warning is normal for an unsigned local build — right-click → Open.
 
 ---
 
